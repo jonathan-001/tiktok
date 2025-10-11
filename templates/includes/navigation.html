@@ -93,7 +93,7 @@
                         <button id="profile" @click="window.location.href = 'profile.html'" class="button-nav dark:hover:bg-neutral-700 hover:bg-neutral-100">
                             <div class="size-8 flex-shrink-0">
                                 <div class="rounded-full size-7 overflow-hidden">
-                                    <img src="../static/images/avatar.png" alt="profile" class="w-full h-full object-center object-cover">
+                                    <img src="{{user.image.url}}" alt="profile" class="w-full h-full object-center object-cover">
                                 </div>
                             </div>
                             <span :class="{ '!opacity-0': ShowDrawer }">

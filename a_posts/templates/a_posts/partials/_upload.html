@@ -1,7 +1,7 @@
 {% load static %}
 <div class="ml-18 lg:ml-60 px-4 xl:px-12">
                <div class="max-w-[1250px] mx-auto">
-                    <div class="pt-20"
+                    <form method="post" enctype="multipart/form-data" class="pt-20"
                         x-data = "uploadComponent()",
                         @dragenter="isDragging = true",
                         @dragleave="isDragging = false",
@@ -9,6 +9,7 @@
                         @drop="fileDropped($event)"
                         
                         >
+                        {% csrf_token %}
                         <upload-box x-show="!imageUrl" class="block rounded-xl py-32 border border-dashed " :class = "isDragging ? 'border-blue-400 dark:border-blue-500/50 bg-blue-50 dark:bg-blue-950/40': 'border-neutral-400 dark:border-neutral-600 bg-neutral-100 dark:bg-neutral-900' ">
                             <div class="flex flex-col gap-1 items-center text-center w-max mx-auto pointer-events-none">
                                 <div class="size-12">
@@ -19,23 +20,23 @@
                                 </div>
                                 <h1>Select image to upload</h1>
                                 <div class="text-neutral-500 mb-3">Or drag and drop it here</div>
-                                <button @click="inputFileSelected.click()" class="bg-rose-500 hover:bg-rose-600 text-white rounded-md px-7 py-2 font-medium pointer-events-auto" :class="{'opacity-0 pointer-events-none': isDragging}">
+                                <button type="button" @click="inputFileSelected.click()" class="bg-rose-500 hover:bg-rose-600 text-white rounded-md px-7 py-2 font-medium pointer-events-auto" :class="{'opacity-0 pointer-events-none': isDragging}">
                                     Select Image
                                 </button>
-                                <input class="hidden" type="file" accept="image/*" x-ref="inputFileSelected" @change="fileSelected">
+                                <input name="image" required class="hidden" type="file" accept="image/*" x-ref="inputFileSelected" @change="fileSelected">
                             </div>
                         </upload-box>
                         <create-post-box x-show="imageUrl" class="block" x-transition:enter.opacity.duration.300ms x-cloak>
-                            <form class="grid grid-cols-1 lg:grid-cols-2 gap-4 max-w-[400px] lg:max-w-none mx-auto">
+                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 max-w-[400px] lg:max-w-none mx-auto">
                                 <div class="flex items-center order-2 lg:order-1 pt-4 lg:pt-0">
                                 <div class="flex flex-col gap-4 w-full">
                                     <div>
                                         <div class="font-bold text-neutral-600">Caption</div>
-                                        <textarea x-model="caption" placeholder="Add a caption here..." class="w-full min-h-36 py-3 px-4 bg-neutral-100 dark:bg-neutral-900 rounded-lg outline-none resize-none"></textarea>
+                                        <textarea name="body" type="text" maxlength="80" x-model="caption" placeholder="Add a caption here..." class="w-full min-h-36 py-3 px-4 bg-neutral-100 dark:bg-neutral-900 rounded-lg outline-none resize-none"></textarea>
                                     </div>
                                     <div>
                                         <div class="font-bold text-neutral-600">Hashtags</div>
-                                        <input x-model="hashtag" placeholder="#tags-separated by a space" class="w-full py-3 px-4 bg-neutral-100 dark:bg-neutral-900 rounded-lg outline-none">
+                                        <input name="tags" type="text" maxlength="80" x-model="hashtag" placeholder="#tags-separated by a space" class="w-full py-3 px-4 bg-neutral-100 dark:bg-neutral-900 rounded-lg outline-none">
                                     </div>
                                     <div class="flex gap-3 mt-2">
                                         <button type="submit" class="bg-rose-500 hover:bg-rose-600 text-white rounded-md px-7 py-2 font-medium">
@@ -52,9 +53,9 @@
                                     <img :src="imageUrl" alt="" class="max-h-full max-w-full">
                                 </div>
 
-                            </form>
+                            </div>
                         </create-post-box>
-                    </div>
+                    </form>
                </div>
 </div>
         
@@ -73,6 +74,11 @@
                 const file = event.dataTransfer.files[0];
                 if(file && file.type.startsWith('image/')){
                     this.imageUrl = URL.createObjectURL(file);
+
+
+                    const dataTransfer = new DataTransfer();
+                    datatransfer.items.add(file);
+                    this.$refs.inputFileSelected.files = dataTransfer.files;
                 }
             },
             fileSelected(event){
