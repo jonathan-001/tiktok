@@ -1,28 +1,35 @@
 {% load static %}
 
 {% for post in posts %} 
-    <article data-index="{{ forloop.counter0 | add:page_start_index }}" class="h-screen mx-auto py-2 px-4 flex justify-center items-center snap-center">
-        <a hx-get="{% url 'post-page' post.uuid %}" hx-target="#modalpage-content" hx-swap="innerHTML" @click="modalPage = true"></a>
-        <div class="relative bg-black max-h-full max-w-full lg:h-full rounded-2xl aspect-[9/16] flex justify-center items-center">
+    <article data-index="{{ forloop.counter0 | add:page_start_index }}" class="h-screen mx-auto flex justify-center items-center snap-center">
+        <div class="relative bg-neutral-100 dark:bg-neutral-900 max-h-full max-w-full lg:h-full rounded-2xl aspect-[9/16] flex justify-center items-center">
             <button @click="modalPage = true"
-            hx-get="{% url "post_page" post_uuid %}"
+            hx-get="{% url 'post_page' post.uuid %}"
             hx-target="#modalpage-content"
             hx-swap="innerHTML"
             hx-push-url="true"
             class="absolute insert-0 z-10">
             </button>
+            <a hx-get="{% url 'post_page' post.uuid %}" hx-target="#modalpage-content" hx-swap="innerHTML" @click="modalPage = true" class="absolute inset-0 z-10"></a>
+            {% comment %} <!-- <a hx-get="{% url 'post_page' post.uuid %}" 
+               hx-target="#modalpage-content" 
+               hx-swap="innerHTML" 
+               @click="modalPage = true" 
+               hx-push-url="true"
+               class="absolute inset-0 z-10 cursor-pointer">
+            </a> --> {% endcomment %}
             <img src="{{post.image.url}}" alt="Home Video" class="aspect-[9/16] rounded-2xl object-cover">
         
 
-        <article-info class="absolute bottom-0 left-0 right-0">
+        <article-info class="absolute bottom-0 left-0 right-0 z-20 pointer-events-none">
                             <div class="absolute bottom-0 p-5 text-white z-10">
                                 {% if post.author %}
-                                <a href="" class="hover:underline">{{post.author}}</a>
+                                <a href="" class="hover:underline pointer-events-auto">{{post.author}}</a>
                                 {% endif %}
                                 {% if post.tags %}
                                 <div class="mt-1.5">
-                                    {% for tag in post.tags.split  %}
-                                    <a href="" class="hover:underline">{{post.tags}}</a>
+                                    {% for tag in post.tags.split %}
+                                    <a href="" class="hover:underline pointer-events-auto mr-2">{{tag}}</a>
                                     {% endfor %}
                                 </div>
                                 {% endif %}
@@ -57,8 +64,9 @@
                                 <p class="font-bold text-xs text-neutral-600 dark:text-neutral-400 pt-1">3</p>
                             </button>
 
-                            <button id="comments" @click="window.location.href = 'postpage.html'" class="cursor-pointer">
-                            <!-- <button id="comments" hx-get="{% url 'post-page' post.id %}" hx-target="#modalpage-content" hx-swap="innerHTML" @click="modalPage = true" class="cursor-pointer"> -->
+                            {% comment %} <button id="comments" @click="window.location.href = 'postpage.html'" class="cursor-pointer"> {% endcomment %}
+                            <button id="comments" hx-get="{% url 'post_page' post.id %}" hx-target="#modalpage-content" hx-swap="innerHTML" @click="modalPage = true" class="cursor-pointer">
+                            <button id="comments" hx-get="{% url 'post_page' post.uuid %}" hx-target="#modalpage-content" hx-swap="innerHTML" @click="modalPage = true" class="cursor-pointer z-20 pointer-events-auto">
                                 <div class="button-article dark:!bg-neutral-800 hover:dark:!bg-neutral-900 ">
                                     <div class="size-6">
                                         <svg viewBox="0 0 48 48">

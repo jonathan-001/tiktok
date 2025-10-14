@@ -1,4 +1,4 @@
-from django.shortcuts import render,redirect
+from django.shortcuts import render,redirect,get_object_or_404
 from django.core.paginator import Paginator
 from .forms import PostForm
 from .models import Post
@@ -23,7 +23,7 @@ def home_view(request):
     if request.GET.get('paginator'):
         return render(request,'a_posts/partials/_posts.html',context)
     if request.htmx:
-        return render(request, 'a_posts/partials/_home.html',context)
+        return render(request, 'a_posts/partials/_posts.html',context)
     return render(request, 'a_posts/home.html',context)
 
 def explore_view(request):
@@ -43,9 +43,9 @@ def upload_view(request):
     if request.method == 'POST':
         form = PostForm(request.POST,request.FILES)
         if form.is_valid():
-            form.save(commit=False)
-            form.author = request.user
-            form.save()
+            post = form.save(commit=False)
+            post.author = request.user
+            post.save()
             return redirect('home')
     context = {
         'page': 'Upload',
@@ -58,4 +58,25 @@ def upload_view(request):
 
 
 def post_page_view(request,pk=None):
-    pass
+    if not pk:
+        return redirect('home')
+    
+    post = get_object_or_404(Post,uuid=pk)
+    
+    if post.author:
+        author_posts = list(Post.objects.filter(author=post.author).order_by('-created_at'))
+        index = author_posts.index(post)
+        prev_post = author_posts[index-1] if index > 0 else None
+        next_post = author_posts[index+1] if index < len(author_posts)-1 else None
+    else:
+        author_posts = [post]
+        prev_post = next_post = None
+    
+    context = {
+        'post': post,
+        'author_posts':author_posts,
+        'prev_post':prev_post,
+        'next_post':next_post,
+        
+    }
+    return render(request, 'a_posts/postpage.html',context)
